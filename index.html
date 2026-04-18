@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html class="dark" lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <title>Luminescent Pro | AI App Builder (Groq Powered)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#94aaff",
+                        "surface": "#060e20",
+                        "surface-container": "#0f1930",
+                        "background": "#060e20",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "Noto Sans Arabic", "sans-serif"],
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            scrollbar-width: none; /* Firefox */
+        }
+        *::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+        body {
+            touch-action: manipulation;
+            overscroll-behavior: none;
+        }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400; }
+        .glass-effect { background: rgba(15, 25, 48, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        #app-preview-container iframe { width: 100%; height: 100%; border: none; }
+        .no-scroll { overflow: hidden; height: 100vh; width: 100vw; }
+    </style>
+</head>
+<body class="bg-background text-slate-200 no-scroll font-sans">
+
+    <div class="flex h-full w-full overflow-hidden">
+        <!-- Sidebar - Hidden on small mobile or optimized -->
+        <aside class="hidden md:flex w-72 bg-slate-950 border-l border-white/5 flex-col shrink-0 z-50">
+            <div class="p-6 border-b border-white/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary">bolt</span>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm tracking-tight">Luminescent</h2>
+                        <p class="text-[10px] text-primary/60 font-bold uppercase tracking-widest">Groq Engine v2.5</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-6">
+                <div>
+                    <h3 class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 px-2">إضافة عناصر</h3>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="addElement('زر تفاعلي عصري')" class="group flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all text-right w-full">
+                            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary">smart_button</span>
+                            <span class="text-sm font-medium">زر تفاعلي</span>
+                        </button>
+                        <button onclick="addElement('عنوان جذاب')" class="group flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all text-right w-full">
+                            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary">title</span>
+                            <span class="text-sm font-medium">عنوان بارز</span>
+                        </button>
+                        <button onclick="addElement('بطاقة صورة (Image Card)')" class="group flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all text-right w-full">
+                            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary">image</span>
+                            <span class="text-sm font-medium">معرض صور</span>
+                        </button>
+                        <button onclick="addElement('مشغل فيديو يوتيوب')" class="group flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all text-right w-full">
+                            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary">videocam</span>
+                            <span class="text-sm font-medium">مشغل فيديو</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-white/5">
+                    <h3 class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 px-2">الحالة</h3>
+                    <div id="status-card" class="bg-primary/5 rounded-xl p-4 border border-primary/10">
+                        <p id="status-text" class="text-[11px] leading-relaxed text-primary/80">محرك Groq جاهز لبناء تطبيقك بسرعة فائقة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-white/5">
+                <button class="w-full py-3 bg-primary text-slate-900 font-bold rounded-xl text-xs uppercase tracking-widest hover:scale-[0.98] transition-all shadow-lg shadow-primary/20">تصدير الكود</button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 relative flex flex-col items-center p-4 md:p-6 bg-black overflow-hidden h-full">
+            <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#94aaff 1.5px, transparent 1.5px); background-size: 32px 32px;"></div>
+
+            <!-- Mobile Device Container - Adaptive height -->
+            <div class="relative z-10 w-full max-w-[340px] flex-1 flex flex-col min-h-0 bg-slate-950 rounded-[2.5rem] md:rounded-[3.5rem] p-2 md:p-3 shadow-[0px_40px_100px_-20px_rgba(0,0,0,1)] border-[6px] md:border-[10px] border-slate-900 ring-1 ring-white/10">
+                <div class="w-full h-full bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] overflow-hidden flex flex-col relative" id="app-preview-container">
+                    <div id="placeholder" class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[#0a0f1d]">
+                        <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
+                            <span class="material-symbols-outlined text-primary text-2xl animate-pulse">offline_bolt</span>
+                        </div>
+                        <h4 class="text-md font-bold text-white mb-2">Groq Engine v2.5</h4>
+                        <p class="text-[10px] text-slate-500 leading-relaxed max-w-[200px]">اكتب فكرتك بالأسفل وشاهد سرعة التوليد.</p>
+                    </div>
+                    <iframe id="preview-frame" class="hidden h-full w-full"></iframe>
+                </div>
+                <!-- Notch -->
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-24 md:w-32 h-6 md:h-7 bg-slate-900 rounded-b-2xl md:rounded-b-3xl z-20"></div>
+            </div>
+
+            <!-- AI Prompt Bar - Positioned at bottom with safe area -->
+            <div class="w-full max-w-3xl z-30 mt-4 md:mt-6 pb-2 md:pb-0">
+                <div class="glass-effect p-1.5 md:p-2 rounded-[2rem] shadow-2xl flex flex-col gap-2 transition-all focus-within:ring-2 ring-primary/30">
+                    <div class="flex items-center gap-2 md:gap-3 px-2 py-1">
+                        <div id="ai-status" class="w-9 h-9 md:w-10 md:h-10 bg-primary/20 rounded-xl md:rounded-2xl flex items-center justify-center text-primary shrink-0 transition-transform">
+                            <span class="material-symbols-outlined text-sm md:text-base" style="font-variation-settings: 'FILL' 1;">bolt</span>
+                        </div>
+                        <textarea id="prompt-input" rows="1" class="flex-1 bg-transparent border-none focus:ring-0 text-slate-100 placeholder:text-slate-500 text-sm resize-none py-2" placeholder="اطلب تعديل الكود..."></textarea>
+                        <button id="send-btn" onclick="generateApp()" class="bg-primary hover:bg-blue-400 text-slate-950 px-4 md:px-6 py-2 md:py-2.5 rounded-xl md:rounded-2xl text-xs md:text-sm font-bold transition-all active:scale-95 flex items-center gap-1.5 md:gap-2">
+                            <span class="hidden xs:inline">بناء</span>
+                            <span class="material-symbols-outlined text-sm md:text-base">rocket_launch</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const apiKey = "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";
+        let currentCode = "";
+
+        async function fetchWithRetry(url, options, retries = 3, backoff = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || `HTTP ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+                throw error;
+            }
+        }
+
+        async function generateApp(manualPrompt = null) {
+            const inputField = document.getElementById('prompt-input');
+            const userPrompt = manualPrompt || inputField.value;
+            if (!userPrompt && !manualPrompt) return;
+
+            const statusIcon = document.getElementById('ai-status');
+            const sendBtn = document.getElementById('send-btn');
+            const placeholder = document.getElementById('placeholder');
+            const iframe = document.getElementById('preview-frame');
+            const statusText = document.getElementById('status-text');
+
+            statusIcon.classList.add('animate-spin');
+            sendBtn.disabled = true;
+            const originalPrompt = inputField.value;
+            inputField.value = "جاري البناء...";
+            if(statusText) statusText.innerText = "جاري معالجة الكود...";
+
+            const systemPrompt = `You are a world-class Mobile Web Developer.
+            Generate a single, production-ready HTML file using Tailwind CSS.
+            Design: Premium, dark-themed, mobile-first, and highly interactive.
+            CRITICAL: Ensure the output is fully responsive and has NO scrolling bars on a standard mobile viewport.
+            Return ONLY the pure HTML/JS code. No markdown formatting.`;
+
+            const fullPrompt = currentCode
+                ? `Current App Code: ${currentCode}\n\nUpdate this code based on this request: ${userPrompt}\nReturn the full updated HTML code.`
+                : `Create a professional mobile app UI for: ${userPrompt}`;
+
+            const url = `https://api.groq.com/openai/v1/chat/completions`;
+            const options = {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({
+                    model: "llama-3.3-70b-versatile",
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: fullPrompt }
+                    ],
+                    temperature: 0.2
+                })
+            };
+
+            try {
+                const data = await fetchWithRetry(url, options);
+                if (data.choices && data.choices[0].message.content) {
+                    let code = data.choices[0].message.content;
+                    code = code.replace(/```html|```/g, "").trim();
+                    currentCode = code;
+                    updatePreview(code);
+                    placeholder.classList.add('hidden');
+                    iframe.classList.remove('hidden');
+                    inputField.value = "";
+                    if(statusText) statusText.innerText = "تم التحديث!";
+                }
+            } catch (error) {
+                console.error("Groq AI Error:", error);
+                inputField.value = originalPrompt;
+            } finally {
+                statusIcon.classList.remove('animate-spin');
+                sendBtn.disabled = false;
+            }
+        }
+
+        function updatePreview(code) {
+            const iframe = document.getElementById('preview-frame');
+            const blob = new Blob([code], { type: 'text/html' });
+            iframe.src = URL.createObjectURL(blob);
+        }
+
+        function addElement(type) {
+            generateApp(`أضف عنصر ${type} بتصميم مودرن متناسق.`);
+        }
+
+        const tx = document.getElementById('prompt-input');
+        tx.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = (Math.min(this.scrollHeight, 100)) + "px";
+        }, false);
+    </script>
+</body>
+</html>
